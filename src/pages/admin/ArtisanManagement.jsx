@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import toast from 'react-hot-toast';
 
@@ -118,8 +119,11 @@ function ApplicationDetail({ app, onBack, onApprove, onReject }) {
 
 // ── Vendor profile creation / edit form ───────────────────────
 function VendorProfileForm({ prefill, onBack, onSaved }) {
+  const navigate = useNavigate();
   const isNew = !prefill?.artisan_id;
   const [loading, setLoading] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(false);
   const [profile, setProfile] = useState({
     name: prefill?.name || '',
     email: prefill?.email || '',
@@ -138,6 +142,14 @@ function VendorProfileForm({ prefill, onBack, onSaved }) {
 
   const set = (k, v) => setProfile(p => ({ ...p, [k]: v }));
   const toggleCraft = c => set('specialty', profile.specialty.includes(c) ? profile.specialty.filter(x => x !== c) : [...profile.specialty, c]);
+
+  useEffect(() => {
+    if (!isNew && prefill?.artisan_id) {
+      setProductsLoading(true);
+      supabase.from('products').select('id,name,price,stock,status,images').eq('artisan_id', prefill.artisan_id).order('created_at', { ascending: false })
+        .then(({ data }) => { setProducts(data || []); setProductsLoading(false); });
+    }
+  }, [isNew, prefill?.artisan_id]);
 
   const handleSave = async () => {
     setLoading(true);
@@ -273,6 +285,70 @@ function VendorProfileForm({ prefill, onBack, onSaved }) {
           </button>
         </div>
       </div>
+
+      {/* Products section — only shown for existing vendors */}
+      {!isNew && (
+        <div style={{ marginTop: 28 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <div>
+              <h3 style={{ fontSize: 16, fontWeight: 700 }}>Products by {profile.name || 'this vendor'}</h3>
+              <p style={{ fontSize: 12, color: '#888', marginTop: 2 }}>{products.length} product{products.length !== 1 ? 's' : ''} listed</p>
+            </div>
+            <button
+              onClick={() => navigate(`/admin/products/new?artisan_id=${prefill.artisan_id}`)}
+              style={{ background: '#2b4a2b', color: '#fff', border: 'none', padding: '9px 18px', borderRadius: 4, fontSize: 12, fontWeight: 700, cursor: 'pointer', letterSpacing: '0.04em' }}>
+              + Add Product
+            </button>
+          </div>
+
+          {productsLoading ? (
+            <p style={{ color: '#aaa', fontSize: 13 }}>Loading products…</p>
+          ) : products.length === 0 ? (
+            <div style={{ background: '#fff', border: '2px dashed #ddd', borderRadius: 8, padding: '32px 24px', textAlign: 'center' }}>
+              <p style={{ fontSize: 32, marginBottom: 10 }}>📦</p>
+              <p style={{ fontSize: 14, fontWeight: 600, color: '#555', marginBottom: 6 }}>No products yet</p>
+              <p style={{ fontSize: 13, color: '#888', marginBottom: 18 }}>Click "Add Product" to list the first product for this vendor.</p>
+              <button onClick={() => navigate(`/admin/products/new?artisan_id=${prefill.artisan_id}`)}
+                style={{ background: '#a08c5b', color: '#fff', border: 'none', padding: '10px 24px', borderRadius: 4, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+                Add First Product
+              </button>
+            </div>
+          ) : (
+            <div style={{ background: '#fff', border: '1px solid #eee', borderRadius: 8, overflow: 'hidden' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead style={{ background: '#f9f9f9' }}>
+                  <tr>
+                    {['Product', 'Price', 'Stock', 'Status', 'Actions'].map(h => (
+                      <th key={h} style={{ padding: '10px 14px', textAlign: 'left', fontSize: 11, fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.map((p, i) => (
+                    <tr key={p.id} style={{ borderTop: '1px solid #f0f0f0', background: i % 2 === 0 ? '#fff' : '#fafafa' }}>
+                      <td style={{ padding: '12px 14px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          {p.images?.[0] && <img src={p.images[0]} alt="" style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 4, flexShrink: 0 }} />}
+                          <span style={{ fontSize: 13, fontWeight: 600 }}>{p.name}</span>
+                        </div>
+                      </td>
+                      <td style={{ padding: '12px 14px', fontSize: 13, fontWeight: 700, color: '#2b4a2b' }}>${Number(p.price).toFixed(2)}</td>
+                      <td style={{ padding: '12px 14px', fontSize: 13, color: p.stock === 0 ? '#c62828' : p.stock < 5 ? '#e65100' : '#333', fontWeight: 600 }}>{p.stock}</td>
+                      <td style={{ padding: '12px 14px' }}>
+                        <span style={{ fontSize: 11, fontWeight: 700, background: p.status === 'active' ? '#e8f5e9' : '#f5f5f5', color: p.status === 'active' ? '#2e7d32' : '#888', padding: '2px 8px', borderRadius: 20, textTransform: 'capitalize' }}>{p.status}</span>
+                      </td>
+                      <td style={{ padding: '12px 14px' }}>
+                        <button onClick={() => navigate(`/admin/products/edit/${p.id}`)}
+                          style={{ background: '#FFD700', color: '#1a1a2e', border: 'none', padding: '4px 12px', borderRadius: 4, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Edit</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
