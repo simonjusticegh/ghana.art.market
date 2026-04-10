@@ -67,13 +67,17 @@ const Header = () => {
 
             {/* Account */}
             {userInfo ? (
-              <Link to="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', padding: '4px 8px', borderRadius: 20, background: 'rgba(255,255,255,0.1)' }}>
-                <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#a08c5b', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
+              <Link to={userInfo.isAdmin ? '/admin/dashboard' : '/dashboard'}
+                style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', padding: '4px 8px', borderRadius: 20, background: userInfo.isAdmin ? 'rgba(255,215,0,0.15)' : 'rgba(255,255,255,0.1)' }}>
+                <div style={{ width: 28, height: 28, borderRadius: '50%', background: userInfo.isAdmin ? '#FFD700' : '#a08c5b', color: userInfo.isAdmin ? '#1a1a2e' : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
                   {(userInfo.name || userInfo.email || 'U').charAt(0).toUpperCase()}
                 </div>
-                <span style={{ color: '#fff', fontSize: 13, fontWeight: 600, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {userInfo.name || userInfo.email?.split('@')[0]}
-                </span>
+                <div>
+                  <span style={{ color: '#fff', fontSize: 13, fontWeight: 600, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' }}>
+                    {userInfo.name || userInfo.email?.split('@')[0]}
+                  </span>
+                  {userInfo.isAdmin && <span style={{ fontSize: 10, color: '#FFD700', fontWeight: 700, letterSpacing: '0.06em' }}>ADMIN</span>}
+                </div>
               </Link>
             ) : (
               <Link to="/login" style={{ color: 'rgba(255,255,255,0.8)', padding: 8, display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>

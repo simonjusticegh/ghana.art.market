@@ -15,7 +15,13 @@ export default function LoginPage() {
   const { userInfo, loading, error } = useSelector((state) => state.user);
   const redirect = new URLSearchParams(location.search).get('redirect') || '/';
 
-  useEffect(() => { if (userInfo) navigate(redirect); }, [userInfo, navigate, redirect]);
+  const ADMIN_EMAILS = ['simon.justice.gh@gmail.com'];
+
+  useEffect(() => {
+    if (userInfo) {
+      navigate(userInfo.isAdmin ? '/admin/dashboard' : redirect);
+    }
+  }, [userInfo, navigate, redirect]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,11 +30,13 @@ export default function LoginPage() {
     if (authError) {
       dispatch(userLoginFail(authError.message));
     } else {
+      const isAdmin = ADMIN_EMAILS.includes(data.user.email);
       dispatch(userLoginSuccess({
         id: data.user.id,
-        name: data.user.user_metadata?.name || email.split('@')[0],
+        name: data.user.user_metadata?.name || data.user.email.split('@')[0],
         email: data.user.email,
         token: data.session.access_token,
+        isAdmin,
       }));
     }
   };
