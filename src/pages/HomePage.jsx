@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
 import { getProducts } from '../services/productService';
 import ProductCard from '../components/ProductCard';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -55,6 +56,33 @@ const HomePage = () => {
   const [activeCategory, setActiveCategory] = useState(categoryParam);
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [site, setSite] = useState({
+    hero_image:    'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=1800&q=90',
+    hero_title:    'Art That Carries\nA Thousand Years',
+    hero_subtitle: "Authentic artifacts sourced directly from master artisans across Ghana's ten regions. Ethically traded, fully authenticated.",
+    hero_cta_text: 'SHOP THE COLLECTION',
+    hero_cta_link: '#collection',
+    banner_left_image:    'https://images.unsplash.com/photo-1589307357824-bf8eea5a0b44?w=900&q=80',
+    banner_left_tag:      'The Makers',
+    banner_left_title:    'Meet the Artisans Behind Every Piece',
+    banner_left_cta:      'LEARN MORE',
+    banner_left_link:     '/register',
+    banner_right_image:   'https://images.unsplash.com/photo-1590735213920-68192a487bc2?w=900&q=80',
+    banner_right_tag:     'New Arrivals',
+    banner_right_title:   'Fresh Kente & Textile Collection',
+    banner_right_cta:     'SHOP TEXTILES',
+    banner_right_link:    '/?category=textiles',
+  });
+
+  useEffect(() => {
+    supabase.from('site_settings').select('key, value').then(({ data }) => {
+      if (data && data.length > 0) {
+        const map = {};
+        data.forEach(r => { map[r.key] = r.value; });
+        setSite(s => ({ ...s, ...map }));
+      }
+    });
+  }, []);
 
   useEffect(() => { setActiveCategory(categoryParam); }, [categoryParam]);
 
@@ -81,7 +109,7 @@ const HomePage = () => {
       {/* ── HERO ── */}
       <section style={{ position: 'relative', height: '80svh', minHeight: 480, overflow: 'hidden' }}>
         <img
-          src="https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=1800&q=90"
+          src={site.hero_image}
           alt="Ghanaian artifacts"
           style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 30%' }}
         />
@@ -90,17 +118,17 @@ const HomePage = () => {
           <div style={{ ...W, width: '100%' }}>
             <div style={{ maxWidth: 520 }}>
               <p style={{ color: '#a08c5b', fontSize: 12, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: 16 }}>Handcrafted in Ghana</p>
-              <h1 style={{ color: '#fff', fontSize: 'clamp(32px, 5vw, 58px)', fontWeight: 900, lineHeight: 1.1, marginBottom: 20 }}>
-                Art That Carries<br />A Thousand Years
+              <h1 style={{ color: '#fff', fontSize: 'clamp(32px, 5vw, 58px)', fontWeight: 900, lineHeight: 1.1, marginBottom: 20, whiteSpace: 'pre-line' }}>
+                {site.hero_title}
               </h1>
               <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: 15, lineHeight: 1.7, marginBottom: 32, maxWidth: 400 }}>
-                Authentic artifacts sourced directly from master artisans across Ghana's ten regions. Ethically traded, fully authenticated.
+                {site.hero_subtitle}
               </p>
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                <a href="#collection" style={{ background: 'var(--color-btn-primary)', color: '#fff', padding: '13px 28px', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', borderRadius: 3, display: 'inline-block' }}>
-                  SHOP THE COLLECTION
+                <a href={site.hero_cta_link || '#collection'} style={{ background: 'var(--color-btn-primary)', color: '#fff', padding: '13px 28px', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', borderRadius: 3, display: 'inline-block' }}>
+                  {site.hero_cta_text}
                 </a>
-                <Link to="/register" style={{ background: 'transparent', color: '#fff', padding: '13px 28px', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', borderRadius: 3, border: '1px solid rgba(255,255,255,0.5)', display: 'inline-block' }}>
+                <Link to="/become-a-member" style={{ background: 'transparent', color: '#fff', padding: '13px 28px', fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', borderRadius: 3, border: '1px solid rgba(255,255,255,0.5)', display: 'inline-block' }}>
                   BECOME A MEMBER
                 </Link>
               </div>
@@ -165,22 +193,19 @@ const HomePage = () => {
 
       {/* ── BANNER SPLIT ── */}
       <section style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: 400 }}>
-        <div style={{ position: 'relative', overflow: 'hidden' }}>
-          <img src="https://images.unsplash.com/photo-1589307357824-bf8eea5a0b44?w=900&q=80" alt="Artisan at work" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 40 }}>
-            <p style={{ color: '#a08c5b', fontSize: 11, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>The Makers</p>
-            <h3 style={{ color: '#fff', fontSize: 28, fontWeight: 900, lineHeight: 1.2, marginBottom: 16 }}>Meet the Artisans Behind Every Piece</h3>
-            <Link to="/register" style={{ display: 'inline-block', background: '#fff', color: '#1a1a1a', padding: '10px 22px', fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', borderRadius: 3 }}>LEARN MORE</Link>
+        {[
+          { side: 'left',  img: site.banner_left_image,  tag: site.banner_left_tag,  title: site.banner_left_title,  cta: site.banner_left_cta,  link: site.banner_left_link },
+          { side: 'right', img: site.banner_right_image, tag: site.banner_right_tag, title: site.banner_right_title, cta: site.banner_right_cta, link: site.banner_right_link },
+        ].map(({ side, img, tag, title, cta, link }) => (
+          <div key={side} style={{ position: 'relative', overflow: 'hidden' }}>
+            <img src={img} alt={tag} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 40 }}>
+              <p style={{ color: '#a08c5b', fontSize: 11, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>{tag}</p>
+              <h3 style={{ color: '#fff', fontSize: 28, fontWeight: 900, lineHeight: 1.2, marginBottom: 16 }}>{title}</h3>
+              <Link to={link || '#'} style={{ display: 'inline-block', background: side === 'left' ? '#fff' : 'var(--color-btn-primary)', color: side === 'left' ? '#1a1a1a' : '#fff', padding: '10px 22px', fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', borderRadius: 3, textDecoration: 'none' }}>{cta}</Link>
+            </div>
           </div>
-        </div>
-        <div style={{ position: 'relative', overflow: 'hidden' }}>
-          <img src="https://images.unsplash.com/photo-1590735213920-68192a487bc2?w=900&q=80" alt="Kente textiles" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 40 }}>
-            <p style={{ color: '#a08c5b', fontSize: 11, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 10 }}>New Arrivals</p>
-            <h3 style={{ color: '#fff', fontSize: 28, fontWeight: 900, lineHeight: 1.2, marginBottom: 16 }}>Fresh Kente & Textile Collection</h3>
-            <button onClick={() => setActiveCategory('textiles')} style={{ display: 'inline-block', background: 'var(--color-btn-primary)', color: '#fff', padding: '10px 22px', fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', borderRadius: 3, border: 'none', cursor: 'pointer' }}>SHOP TEXTILES</button>
-          </div>
-        </div>
+        ))}
       </section>
 
       {/* ── TESTIMONIALS ── */}

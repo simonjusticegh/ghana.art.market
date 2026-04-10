@@ -3,11 +3,11 @@ import { supabase } from '../../lib/supabase';
 import toast from 'react-hot-toast';
 
 const DEFAULT_SETTINGS = {
-  hero_title: 'Authentic Ghanaian Art,\nDelivered to Your Door',
-  hero_subtitle: 'Handcrafted by 200+ verified artisans across Ghana\'s ten regions. Every purchase funds a family.',
-  hero_image: 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=1600&q=80',
+  hero_title: 'Art That Carries\nA Thousand Years',
+  hero_subtitle: "Authentic artifacts sourced directly from master artisans across Ghana's ten regions. Ethically traded, fully authenticated.",
+  hero_image: 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?w=1800&q=90',
   hero_cta_text: 'SHOP THE COLLECTION',
-  hero_cta_link: '/products',
+  hero_cta_link: '#collection',
   announcement_text: 'Free shipping on orders over $150 · 80% goes directly to artisans · Certificate of Origin included',
   trust_bar: JSON.stringify([
     { icon: '🏺', title: '200+ Artisans', subtitle: 'Across 10 regions' },
@@ -17,6 +17,16 @@ const DEFAULT_SETTINGS = {
   ]),
   footer_tagline: 'Connecting the world to the soul of Ghana through authentic handcrafted art.',
   site_name: 'Ghana Art Market',
+  banner_left_image:  'https://images.unsplash.com/photo-1589307357824-bf8eea5a0b44?w=900&q=80',
+  banner_left_tag:    'The Makers',
+  banner_left_title:  'Meet the Artisans Behind Every Piece',
+  banner_left_cta:    'LEARN MORE',
+  banner_left_link:   '/become-a-member',
+  banner_right_image: 'https://images.unsplash.com/photo-1590735213920-68192a487bc2?w=900&q=80',
+  banner_right_tag:   'New Arrivals',
+  banner_right_title: 'Fresh Kente & Textile Collection',
+  banner_right_cta:   'SHOP TEXTILES',
+  banner_right_link:  '/?category=textiles',
 };
 
 export default function SiteSettings() {
@@ -53,10 +63,11 @@ export default function SiteSettings() {
   const lbl = { display: 'block', fontSize: 11, fontWeight: 700, color: '#888', marginBottom: 5, letterSpacing: '0.06em', textTransform: 'uppercase' };
 
   const TABS = [
-    { id: 'hero', label: '🖼️ Hero Banner' },
+    { id: 'hero',         label: '🖼️ Hero Banner' },
+    { id: 'banner',       label: '🎨 Artwork Panels' },
     { id: 'announcement', label: '📢 Announcement' },
-    { id: 'trust', label: '✅ Trust Bar' },
-    { id: 'general', label: '⚙️ General' },
+    { id: 'trust',        label: '✅ Trust Bar' },
+    { id: 'general',      label: '⚙️ General' },
   ];
 
   return (
@@ -114,6 +125,40 @@ export default function SiteSettings() {
                     <input style={inp} value={settings.hero_cta_link} onChange={e => set('hero_cta_link', e.target.value)} />
                   </div>
                 </div>
+              </div>
+            )}
+
+            {tab === 'banner' && (
+              <div>
+                <h3 style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>Artwork Panels</h3>
+                <p style={{ fontSize: 12, color: '#aaa', marginBottom: 20 }}>The two editorial panels shown below the product grid. Each has its own image, tag, heading, and CTA button.</p>
+                {['left', 'right'].map(side => (
+                  <div key={side} style={{ background: '#f9f9f9', borderRadius: 8, padding: 18, marginBottom: 16 }}>
+                    <p style={{ fontSize: 12, fontWeight: 700, color: '#a08c5b', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 14 }}>{side === 'left' ? '⬅ Left Panel' : '➡ Right Panel'}</p>
+                    <div style={{ marginBottom: 10 }}>
+                      <label style={lbl}>Image URL</label>
+                      <input style={inp} value={settings[`banner_${side}_image`] || ''} onChange={e => set(`banner_${side}_image`, e.target.value)} placeholder="https://images.unsplash.com/…" />
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
+                      <div>
+                        <label style={lbl}>Tag (small label)</label>
+                        <input style={inp} value={settings[`banner_${side}_tag`] || ''} onChange={e => set(`banner_${side}_tag`, e.target.value)} placeholder="e.g. The Makers" />
+                      </div>
+                      <div>
+                        <label style={lbl}>CTA Button Text</label>
+                        <input style={inp} value={settings[`banner_${side}_cta`] || ''} onChange={e => set(`banner_${side}_cta`, e.target.value)} placeholder="e.g. LEARN MORE" />
+                      </div>
+                    </div>
+                    <div style={{ marginBottom: 10 }}>
+                      <label style={lbl}>Heading</label>
+                      <input style={inp} value={settings[`banner_${side}_title`] || ''} onChange={e => set(`banner_${side}_title`, e.target.value)} placeholder="e.g. Meet the Artisans Behind Every Piece" />
+                    </div>
+                    <div>
+                      <label style={lbl}>CTA Link / URL</label>
+                      <input style={inp} value={settings[`banner_${side}_link`] || ''} onChange={e => set(`banner_${side}_link`, e.target.value)} placeholder="e.g. /become-a-member" />
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
 
@@ -195,6 +240,21 @@ export default function SiteSettings() {
                   </div>
                 </div>
               )}
+              {tab === 'banner' && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, borderRadius: 8, overflow: 'hidden' }}>
+                  {['left', 'right'].map(side => (
+                    <div key={side} style={{ position: 'relative', aspectRatio: '4/5', overflow: 'hidden', borderRadius: 6 }}>
+                      <img src={settings[`banner_${side}_image`]} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={e => e.target.style.display='none'} />
+                      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 14 }}>
+                        <p style={{ color: '#a08c5b', fontSize: 9, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 5 }}>{settings[`banner_${side}_tag`]}</p>
+                        <h4 style={{ color: '#fff', fontSize: 12, fontWeight: 900, lineHeight: 1.3, marginBottom: 8 }}>{settings[`banner_${side}_title`]}</h4>
+                        <div style={{ display: 'inline-block', background: side === 'left' ? '#fff' : '#a08c5b', color: side === 'left' ? '#1a1a1a' : '#fff', padding: '4px 10px', fontSize: 9, fontWeight: 700, borderRadius: 2 }}>{settings[`banner_${side}_cta`]}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {tab === 'announcement' && (
                 <div style={{ background: '#1a1a2e', color: '#FFD700', padding: '10px 16px', borderRadius: 4, fontSize: 12, textAlign: 'center' }}>
                   {settings.announcement_text}
