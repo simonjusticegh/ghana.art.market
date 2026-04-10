@@ -34,8 +34,9 @@ const NAV = [
       { label: 'Partners', path: '/admin/supply/partners' },
     ]
   },
-  { label: 'Products', path: '/admin/products', icon: '🏺' },
-  { label: 'Artisans', path: '/admin/artisans', icon: '🎨' },
+  { label: 'Products',   path: '/admin/products',   icon: '🏺' },
+  { label: 'Categories', path: '/admin/categories', icon: '📂' },
+  { label: 'Artisans',   path: '/admin/artisans',   icon: '🎨' },
 ];
 
 export default function AdminLayout() {

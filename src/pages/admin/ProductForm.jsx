@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import toast from 'react-hot-toast';
+import ImageUploader from '../../components/ImageUploader';
 
 const REGIONS = ['Greater Accra','Ashanti','Volta','Eastern','Western','Central','Northern','Brong-Ahafo'];
 
@@ -16,7 +17,7 @@ export default function ProductForm() {
     name: '', description: '', price: '', original_price: '',
     category_id: '', artisan_id: '', region: '',
     stock: 1, featured: false, status: 'active',
-    images: '', tags: '', certificate_of_origin: true,
+    images: [], tags: '', certificate_of_origin: true,
   });
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function ProductForm() {
       setCategories(cat || []);
       if (isEdit) {
         const { data } = await supabase.from('products').select('*').eq('id', id).single();
-        if (data) setForm({ ...data, images: (data.images || []).join(', '), tags: (data.tags || []).join(', ') });
+        if (data) setForm({ ...data, images: data.images || [], tags: (data.tags || []).join(', ') });
       }
     };
     load();
@@ -45,7 +46,7 @@ export default function ProductForm() {
       price: parseFloat(form.price),
       original_price: form.original_price ? parseFloat(form.original_price) : null,
       stock: parseInt(form.stock),
-      images: form.images.split(',').map(s => s.trim()).filter(Boolean),
+      images: form.images,
       tags: form.tags.split(',').map(s => s.trim()).filter(Boolean),
       updated_at: new Date().toISOString(),
       slug: form.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''),
@@ -83,8 +84,8 @@ export default function ProductForm() {
                 <textarea style={{ ...inp, resize: 'vertical' }} rows={5} value={form.description} onChange={e => set('description', e.target.value)} placeholder="Describe the product, its cultural significance, materials used…" />
               </div>
               <div style={{ marginBottom: 14 }}>
-                <label style={lbl}>Image URLs (comma-separated)</label>
-                <textarea style={{ ...inp, resize: 'vertical' }} rows={2} value={form.images} onChange={e => set('images', e.target.value)} placeholder="https://..., https://..." />
+                <label style={lbl}>Product Images</label>
+                <ImageUploader images={form.images} onChange={urls => set('images', urls)} max={5} />
               </div>
               <div>
                 <label style={lbl}>Tags (comma-separated)</label>

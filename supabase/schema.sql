@@ -246,14 +246,22 @@ alter table products enable row level security;
 alter table orders enable row level security;
 alter table customers enable row level security;
 alter table reviews enable row level security;
+alter table categories enable row level security;
+alter table artisans enable row level security;
+
+-- Drop policies if they exist (safe to re-run)
+drop policy if exists "products_public_read" on products;
+drop policy if exists "categories_public_read" on categories;
+drop policy if exists "artisans_public_read" on artisans;
+drop policy if exists "customers_own_read" on customers;
+drop policy if exists "orders_own_read" on orders;
+drop policy if exists "orders_customer_insert" on orders;
 
 -- Public can read products
 create policy "products_public_read" on products
   for select using (status = 'active');
 
 -- Public can read categories and artisans
-alter table categories enable row level security;
-alter table artisans enable row level security;
 create policy "categories_public_read" on categories for select using (true);
 create policy "artisans_public_read" on artisans for select using (status = 'active');
 

@@ -67,6 +67,13 @@ const ProductCard = ({ product }) => {
             </span>
           )}
 
+          {/* Photo credit */}
+          <a href="https://unsplash.com" target="_blank" rel="noreferrer"
+            onClick={e => e.stopPropagation()}
+            style={{ position: 'absolute', bottom: 4, right: 6, fontSize: 9, color: 'rgba(255,255,255,0.75)', textDecoration: 'none', letterSpacing: '0.03em', textShadow: '0 1px 2px rgba(0,0,0,0.6)', pointerEvents: 'auto' }}>
+            Photo: Unsplash
+          </a>
+
           {/* Quick add */}
           <button
             onClick={addHandler}

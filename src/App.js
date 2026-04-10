@@ -31,6 +31,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import ProductsList from './pages/admin/ProductsList';
 import ProductForm from './pages/admin/ProductForm';
 import ArtisanManagement from './pages/admin/ArtisanManagement';
+import CategoriesManagement from './pages/admin/CategoriesManagement';
 import SiteSettings from './pages/admin/SiteSettings';
 
 import CustomersList from './pages/admin/crm/CustomersList';
@@ -75,6 +76,7 @@ export default function App() {
             <Route path="products" element={<ProductsList />} />
             <Route path="products/new" element={<ProductForm />} />
             <Route path="products/edit/:id" element={<ProductForm />} />
+            <Route path="categories" element={<CategoriesManagement />} />
             <Route path="artisans" element={<ArtisanManagement />} />
             <Route path="settings" element={<SiteSettings />} />
             <Route path="crm/customers" element={<CustomersList />} />

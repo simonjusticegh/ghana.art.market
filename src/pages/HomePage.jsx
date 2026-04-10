@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { getProducts } from '../services/productService';
 import ProductCard from '../components/ProductCard';
 import LoadingSpinner from '../components/LoadingSpinner';
 
@@ -20,13 +19,13 @@ const MOCK_PRODUCTS = [
   { _id: '12', name: 'Krobo Powder-Glass Bead Set', artisan: { name: 'Adwoa Sarpong', region: 'Eastern' }, price: 65, comparePrice: 90, category: 'jewelry', stockQuantity: 20, rating: 4.5, numReviews: 72, images: ['https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&q=80'] },
 ];
 
-const CATEGORIES = [
-  { label: 'Wood Carvings', value: 'woodcarvings', img: 'https://images.unsplash.com/photo-1601459427108-47e20dd61493?w=400&q=80' },
-  { label: 'Textiles & Kente', value: 'textiles', img: 'https://images.unsplash.com/photo-1590735213920-68192a487bc2?w=400&q=80' },
-  { label: 'Jewelry', value: 'jewelry', img: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&q=80' },
-  { label: 'Metalwork', value: 'metalwork', img: 'https://images.unsplash.com/photo-1573408301185-9519f94815b1?w=400&q=80' },
-  { label: 'Pottery', value: 'pottery', img: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400&q=80' },
-  { label: 'Antiques', value: 'antiques', img: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400&q=80' },
+const CATEGORY_DEFS = [
+  { label: 'Wood Carvings',    value: 'woodcarvings', fallback: 'https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=400&q=80' },
+  { label: 'Textiles & Kente', value: 'textiles',     fallback: 'https://images.unsplash.com/photo-1617195737496-bc30194e3a19?w=400&q=80' },
+  { label: 'Jewelry',          value: 'jewelry',      fallback: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=400&q=80' },
+  { label: 'Metalwork',        value: 'metalwork',    fallback: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80' },
+  { label: 'Pottery',          value: 'pottery',      fallback: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400&q=80' },
+  { label: 'Antiques',         value: 'antiques',     fallback: 'https://images.unsplash.com/photo-1582561424760-0321d75e81fa?w=400&q=80' },
 ];
 
 const REVIEWS = [
@@ -88,14 +87,38 @@ const HomePage = () => {
 
   useEffect(() => {
     const fetch_ = async () => {
-      try {
-        setLoading(true);
-        const data = await getProducts();
-        if (data.products?.length) setProducts(data.products);
-      } catch { /* use mock */ } finally { setLoading(false); }
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('products')
+        .select('*, artisans(name, region), categories(name)')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        // Normalise to match the shape the rest of the page expects
+        setProducts(data.map(p => ({
+          ...p,
+          _id: p.id,
+          comparePrice: p.original_price,
+          stockQuantity: p.stock,
+          artisan: p.artisans ? { name: p.artisans.name, region: p.artisans.region } : null,
+          // Map category name → slug so homepage filter works
+          category: p.categories?.name
+            ? p.categories.name.toLowerCase().replace(/[^a-z0-9]+/g, '')
+            : p.category,
+        })));
+      }
+      // else: keep MOCK_PRODUCTS so the page is never empty during dev
+      setLoading(false);
     };
     fetch_();
   }, []);
+
+  // Build category tiles — pick a random product image per category
+  const CATEGORIES = CATEGORY_DEFS.map(cat => {
+    const matches = products.filter(p => p.category === cat.value && p.images?.[0]);
+    const pick = matches.length > 0 ? matches[Math.floor(Math.random() * matches.length)] : null;
+    return { ...cat, img: pick?.images[0] || cat.fallback, vendorName: pick?.artisan?.name || null };
+  });
 
   const filtered = products.filter(p => {
     const cat = activeCategory ? p.category === activeCategory : true;
@@ -162,11 +185,16 @@ const HomePage = () => {
         <div style={W}>
           <SectionTitle label="Browse" title="Shop by Category" />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 12 }}>
-            {CATEGORIES.map(({ label, value, img }) => (
+            {CATEGORIES.map(({ label, value, img, vendorName }) => (
               <button key={value} onClick={() => setActiveCategory(activeCategory === value ? '' : value)}
                 style={{ border: activeCategory === value ? '2px solid #a08c5b' : '1px solid var(--color-border)', borderRadius: 4, overflow: 'hidden', background: 'none', cursor: 'pointer', textAlign: 'center' }}>
                 <div style={{ paddingBottom: '100%', position: 'relative', background: '#f5f2ec' }}>
                   <img src={img} alt={label} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                  {vendorName && (
+                    <span style={{ position: 'absolute', bottom: 3, right: 5, fontSize: 8, color: 'rgba(255,255,255,0.8)', letterSpacing: '0.02em', textShadow: '0 1px 2px rgba(0,0,0,0.8)', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
+                      {vendorName}
+                    </span>
+                  )}
                 </div>
                 <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.05em', padding: '9px 4px 10px', color: activeCategory === value ? '#a08c5b' : '#333' }}>{label.toUpperCase()}</p>
               </button>
