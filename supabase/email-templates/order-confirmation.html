@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order Confirmed — Ghana Art Market</title>
+</head>
+<body style="margin:0;padding:0;background:#f5f4f0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;">
+
+  <span style="display:none;max-height:0;overflow:hidden;">Your order has been confirmed! Here are your order details.</span>
+
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f5f4f0;padding:40px 16px;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;">
+
+        <!-- Header -->
+        <tr>
+          <td style="background:#2b4a2b;padding:28px 40px;border-radius:8px 8px 0 0;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td>
+                  <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:0.15em;color:#a08c5b;text-transform:uppercase;">Ghana Art Market</p>
+                  <h1 style="margin:6px 0 0;font-size:22px;font-weight:900;color:#ffffff;">Order Confirmed ✓</h1>
+                </td>
+                <td style="text-align:right;vertical-align:top;">
+                  <p style="margin:0;font-size:11px;color:rgba(255,255,255,0.5);">ORDER</p>
+                  <p style="margin:4px 0 0;font-size:16px;font-weight:700;color:#FFD700;">{{ORDER_NUMBER}}</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Green confirmation bar -->
+        <tr>
+          <td style="background:#e8f5e9;padding:16px 40px;border-left:4px solid #27ae60;">
+            <p style="margin:0;font-size:14px;color:#1b5e20;font-weight:600;">
+              ✓ &nbsp;Thank you, <strong>{{CUSTOMER_NAME}}</strong>! Your order has been received and is being processed.
+            </p>
+          </td>
+        </tr>
+
+        <!-- Body -->
+        <tr>
+          <td style="background:#ffffff;padding:40px 40px 32px;">
+
+            <!-- Order details grid -->
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:32px;">
+              <tr>
+                <td width="50%" style="padding-right:12px;">
+                  <div style="background:#f9f7f4;border-radius:6px;padding:16px 18px;">
+                    <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#aaaaaa;text-transform:uppercase;letter-spacing:0.06em;">Order Date</p>
+                    <p style="margin:0;font-size:14px;font-weight:600;color:#1a1a2e;">{{ORDER_DATE}}</p>
+                  </div>
+                </td>
+                <td width="50%" style="padding-left:12px;">
+                  <div style="background:#f9f7f4;border-radius:6px;padding:16px 18px;">
+                    <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#aaaaaa;text-transform:uppercase;letter-spacing:0.06em;">Payment Method</p>
+                    <p style="margin:0;font-size:14px;font-weight:600;color:#1a1a2e;">{{PAYMENT_METHOD}}</p>
+                  </div>
+                </td>
+              </tr>
+            </table>
+
+            <!-- Items heading -->
+            <h3 style="margin:0 0 16px;font-size:14px;font-weight:700;color:#333333;text-transform:uppercase;letter-spacing:0.06em;">Items Ordered</h3>
+
+            <!-- Item row — repeat for each item -->
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:8px;border:1px solid #eeeeee;border-radius:6px;overflow:hidden;">
+              <tr>
+                <td style="padding:16px 20px;">
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td>
+                        <p style="margin:0 0 2px;font-size:14px;font-weight:700;color:#1a1a2e;">{{ITEM_NAME}}</p>
+                        <p style="margin:0;font-size:12px;color:#888888;">By {{ARTISAN_NAME}} · Qty: {{ITEM_QTY}}</p>
+                      </td>
+                      <td style="text-align:right;vertical-align:top;">
+                        <p style="margin:0;font-size:15px;font-weight:700;color:#2b4a2b;">${{ITEM_TOTAL}}</p>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+            <!-- /Item row -->
+
+            <!-- Totals -->
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;margin-bottom:32px;">
+              <tr>
+                <td style="padding:6px 0;font-size:13px;color:#666666;">Subtotal</td>
+                <td style="padding:6px 0;font-size:13px;color:#333333;text-align:right;">${{SUBTOTAL}}</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 0;font-size:13px;color:#666666;">Shipping</td>
+                <td style="padding:6px 0;font-size:13px;color:#333333;text-align:right;">${{SHIPPING}}</td>
+              </tr>
+              <tr>
+                <td style="padding:6px 0;font-size:13px;color:#666666;">Tax</td>
+                <td style="padding:6px 0;font-size:13px;color:#333333;text-align:right;">${{TAX}}</td>
+              </tr>
+              <tr>
+                <td style="border-top:2px solid #eeeeee;padding:12px 0 0;font-size:16px;font-weight:900;color:#1a1a2e;">Total</td>
+                <td style="border-top:2px solid #eeeeee;padding:12px 0 0;font-size:16px;font-weight:900;color:#2b4a2b;text-align:right;">${{TOTAL}}</td>
+              </tr>
+            </table>
+
+            <!-- Shipping address -->
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:32px;">
+              <tr>
+                <td width="50%" style="vertical-align:top;padding-right:12px;">
+                  <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;color:#333333;text-transform:uppercase;letter-spacing:0.06em;">Shipping To</h3>
+                  <p style="margin:0;font-size:13px;color:#555555;line-height:1.8;">
+                    {{CUSTOMER_NAME}}<br/>
+                    {{SHIPPING_ADDRESS}}<br/>
+                    {{SHIPPING_CITY}}, {{SHIPPING_COUNTRY}}
+                  </p>
+                </td>
+                <td width="50%" style="vertical-align:top;padding-left:12px;">
+                  <h3 style="margin:0 0 10px;font-size:13px;font-weight:700;color:#333333;text-transform:uppercase;letter-spacing:0.06em;">Tracking</h3>
+                  <p style="margin:0 0 4px;font-size:13px;color:#555555;">You'll receive a tracking number once your order ships.</p>
+                  <p style="margin:0;font-size:12px;font-family:monospace;color:#2b4a2b;font-weight:700;">{{TRACKING_NUMBER}}</p>
+                </td>
+              </tr>
+            </table>
+
+            <!-- Track order button -->
+            <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 36px;">
+              <tr>
+                <td style="background:#a08c5b;border-radius:4px;">
+                  <a href="{{SITE_URL}}/track-order/{{ORDER_NUMBER}}"
+                     style="display:inline-block;padding:14px 36px;font-size:13px;font-weight:700;color:#ffffff;text-decoration:none;letter-spacing:0.08em;">
+                    TRACK MY ORDER
+                  </a>
+                </td>
+              </tr>
+            </table>
+
+            <!-- Artisan note -->
+            <div style="background:#f9f7f4;border-left:3px solid #a08c5b;border-radius:0 6px 6px 0;padding:16px 20px;margin-bottom:32px;">
+              <p style="margin:0 0 6px;font-size:13px;font-weight:700;color:#2b4a2b;">A note on our artisans</p>
+              <p style="margin:0;font-size:13px;color:#666666;line-height:1.7;">
+                80% of the price you paid goes directly to the artisan who crafted your item.
+                Your purchase supports livelihoods and preserves Ghana's craft heritage. Thank you.
+              </p>
+            </div>
+
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:24px;">
+              <tr><td style="border-top:1px solid #eeeeee;"></td></tr>
+            </table>
+
+            <p style="margin:0;font-size:13px;color:#999999;line-height:1.7;">
+              Questions? Reply to this email or contact us at
+              <a href="mailto:support@ghanaartmarket.com" style="color:#2b4a2b;font-weight:600;">support@ghanaartmarket.com</a>.
+              We typically respond within 24 hours.
+            </p>
+          </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+          <td style="background:#1a2e1a;padding:28px 40px;border-radius:0 0 8px 8px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="text-align:center;">
+                  <!-- Social links -->
+                  <p style="margin:0 0 12px;">
+                    <a href="#" style="display:inline-block;margin:0 6px;color:#a08c5b;font-size:12px;text-decoration:none;">Instagram</a>
+                    <span style="color:rgba(255,255,255,0.2);">·</span>
+                    <a href="#" style="display:inline-block;margin:0 6px;color:#a08c5b;font-size:12px;text-decoration:none;">Facebook</a>
+                    <span style="color:rgba(255,255,255,0.2);">·</span>
+                    <a href="#" style="display:inline-block;margin:0 6px;color:#a08c5b;font-size:12px;text-decoration:none;">Twitter</a>
+                  </p>
+                  <p style="margin:0 0 4px;font-size:12px;color:rgba(255,255,255,0.4);">
+                    Ghana Art Market · 14 Independence Ave, Accra, Ghana
+                  </p>
+                  <p style="margin:0;font-size:11px;color:rgba(255,255,255,0.25);">
+                    &copy; 2026 Ghana Art Market. All rights reserved.
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
