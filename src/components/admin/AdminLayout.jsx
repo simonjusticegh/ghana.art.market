@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { userLogout } from '../../store/slices/userSlice';
+import { supabase } from '../../lib/supabase';
 
 const NAV = [
   { label: 'Dashboard', path: '/admin/dashboard', icon: '📊' },
@@ -38,7 +41,16 @@ const NAV = [
 export default function AdminLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
+  const { userInfo } = useSelector(s => s.user);
   const [expanded, setExpanded] = useState({ CRM: true, Finance: true, Orders: true, 'Supply Chain': false });
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    dispatch(userLogout());
+    localStorage.removeItem('adminToken');
+    navigate('/login');
+  };
   const toggle = (label) => setExpanded(e => ({ ...e, [label]: !e[label] }));
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
 
@@ -75,7 +87,7 @@ export default function AdminLayout() {
 
         <div style={{ padding: 16, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
           <Link to="/" style={{ display: 'block', textAlign: 'center', color: 'rgba(255,255,255,0.4)', fontSize: 12, textDecoration: 'none', marginBottom: 10 }}>← View Site</Link>
-          <button onClick={() => { localStorage.removeItem('adminToken'); navigate('/admin/login'); }}
+          <button onClick={handleLogout}
             style={{ width: '100%', background: 'rgba(220,53,69,0.15)', color: '#ff6b6b', border: '1px solid rgba(220,53,69,0.3)', padding: '9px', borderRadius: 6, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
             Logout
           </button>
@@ -90,8 +102,10 @@ export default function AdminLayout() {
             ))}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#2b4a2b', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>A</div>
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#333' }}>Admin</span>
+            <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#2b4a2b', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700 }}>
+              {(userInfo?.name || 'A').charAt(0).toUpperCase()}
+            </div>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#333' }}>{userInfo?.name || 'Admin'}</span>
           </div>
         </div>
         <div style={{ flex: 1, padding: 24, overflowY: 'auto' }}>
