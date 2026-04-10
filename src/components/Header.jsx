@@ -67,16 +67,20 @@ const Header = () => {
 
             {/* Account */}
             {userInfo ? (
-              <Link to="/profile" style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.8)', padding: 8, display: 'flex', alignItems: 'center', fontSize: 13 }} title={userInfo.name}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                </svg>
+              <Link to="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', padding: '4px 8px', borderRadius: 20, background: 'rgba(255,255,255,0.1)' }}>
+                <div style={{ width: 28, height: 28, borderRadius: '50%', background: '#a08c5b', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
+                  {(userInfo.name || userInfo.email || 'U').charAt(0).toUpperCase()}
+                </div>
+                <span style={{ color: '#fff', fontSize: 13, fontWeight: 600, maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {userInfo.name || userInfo.email?.split('@')[0]}
+                </span>
               </Link>
             ) : (
-              <Link to="/login" style={{ color: 'rgba(255,255,255,0.8)', padding: 8, display: 'flex', alignItems: 'center' }}>
+              <Link to="/login" style={{ color: 'rgba(255,255,255,0.8)', padding: 8, display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                 </svg>
+                <span style={{ color: 'rgba(255,255,255,0.8)' }}>Sign In</span>
               </Link>
             )}
 
