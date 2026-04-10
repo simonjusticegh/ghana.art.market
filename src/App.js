@@ -18,6 +18,13 @@ import CustomerDashboard from './pages/CustomerDashboard';
 import ContactPage from './pages/ContactPage';
 import BecomeMemberPage from './pages/BecomeMemberPage';
 
+import VendorLayout from './pages/vendor/VendorLayout';
+import VendorDashboard from './pages/vendor/VendorDashboard';
+import VendorProducts from './pages/vendor/VendorProducts';
+import VendorOrders from './pages/vendor/VendorOrders';
+import VendorEarnings from './pages/vendor/VendorEarnings';
+import VendorProfile from './pages/vendor/VendorProfile';
+
 import AdminLayout from './components/admin/AdminLayout';
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
@@ -53,6 +60,15 @@ export default function App() {
       <Router>
         <Toaster position="top-right" />
         <Routes>
+          {/* Vendor portal */}
+          <Route path="/vendor" element={<VendorLayout />}>
+            <Route path="dashboard" element={<VendorDashboard />} />
+            <Route path="products"  element={<VendorProducts />} />
+            <Route path="orders"    element={<VendorOrders />} />
+            <Route path="earnings"  element={<VendorEarnings />} />
+            <Route path="profile"   element={<VendorProfile />} />
+          </Route>
+
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route path="dashboard" element={<AdminDashboard />} />

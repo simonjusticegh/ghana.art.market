@@ -116,6 +116,13 @@ function ApplicationDetail({ app, onBack, onApprove, onReject }) {
   );
 }
 
+const PORTAL_SECTIONS = [
+  { key: 'products', label: 'My Products',  desc: 'Add, edit and delete their own products' },
+  { key: 'orders',   label: 'My Orders',    desc: 'View orders containing their products' },
+  { key: 'earnings', label: 'Earnings',     desc: 'View payout history and earnings breakdown' },
+  { key: 'profile',  label: 'My Profile',   desc: 'Edit their artisan profile and images' },
+];
+
 // ── Vendor profile creation / edit form ───────────────────────
 function VendorProfileForm({ prefill, onBack, onSaved }) {
   const isNew = !prefill?.artisan_id;
@@ -129,15 +136,21 @@ function VendorProfileForm({ prefill, onBack, onSaved }) {
     specialty: prefill?.specialty || [],
     ig_handle: prefill?.ig_handle || '',
     website: prefill?.website || '',
-    profile_image: '',
-    banner_image: '',
+    profile_image: prefill?.profile_image || '',
+    banner_image: prefill?.banner_image || '',
     years_experience: prefill?.years_experience || '',
-    payout_rate: 80,
-    status: 'active',
+    payout_rate: prefill?.payout_rate || 80,
+    status: prefill?.status || 'active',
+    has_portal_access: prefill?.has_portal_access || false,
+    portal_permissions: prefill?.portal_permissions || ['products', 'orders', 'profile'],
   });
 
   const set = (k, v) => setProfile(p => ({ ...p, [k]: v }));
   const toggleCraft = c => set('specialty', profile.specialty.includes(c) ? profile.specialty.filter(x => x !== c) : [...profile.specialty, c]);
+  const togglePermission = (key) => {
+    const perms = profile.portal_permissions || [];
+    set('portal_permissions', perms.includes(key) ? perms.filter(p => p !== key) : [...perms, key]);
+  };
 
   const handleSave = async () => {
     setLoading(true);
@@ -157,6 +170,8 @@ function VendorProfileForm({ prefill, onBack, onSaved }) {
       years_experience: profile.years_experience ? parseInt(profile.years_experience) : null,
       payout_rate: profile.payout_rate,
       status: profile.status,
+      has_portal_access: profile.has_portal_access,
+      portal_permissions: profile.has_portal_access ? (profile.portal_permissions || []) : [],
     };
 
     if (isNew) {
@@ -265,7 +280,49 @@ function VendorProfileForm({ prefill, onBack, onSaved }) {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, paddingTop: 8 }}>
+        {/* ── Portal Access (admin controls) ── */}
+        <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: 20, marginTop: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <div>
+              <p style={{ fontSize: 12, fontWeight: 700, color: '#a08c5b', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Vendor Portal Access</p>
+              <p style={{ fontSize: 12, color: '#888', marginTop: 3 }}>Grant this vendor access to their own backend portal</p>
+            </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: profile.has_portal_access ? '#27ae60' : '#aaa' }}>
+                {profile.has_portal_access ? 'Access Enabled' : 'Access Disabled'}
+              </span>
+              <div onClick={() => set('has_portal_access', !profile.has_portal_access)}
+                style={{ width: 44, height: 24, borderRadius: 12, background: profile.has_portal_access ? '#27ae60' : '#ddd', position: 'relative', cursor: 'pointer', transition: 'background 0.2s', flexShrink: 0 }}>
+                <div style={{ position: 'absolute', top: 3, left: profile.has_portal_access ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: '#fff', transition: 'left 0.2s', boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }} />
+              </div>
+            </label>
+          </div>
+
+          {profile.has_portal_access && (
+            <div style={{ background: '#f9fdf9', border: '1px solid #c8e6c9', borderRadius: 8, padding: 16 }}>
+              <p style={{ fontSize: 12, fontWeight: 700, color: '#2e7d32', marginBottom: 12 }}>Sections this vendor can access:</p>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                {PORTAL_SECTIONS.map(section => {
+                  const enabled = (profile.portal_permissions || []).includes(section.key);
+                  return (
+                    <label key={section.key} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer', background: enabled ? '#e8f5e9' : '#fff', border: `1px solid ${enabled ? '#a5d6a7' : '#eee'}`, borderRadius: 6, padding: '10px 12px', transition: 'all 0.15s' }}>
+                      <input type="checkbox" checked={enabled} onChange={() => togglePermission(section.key)} style={{ marginTop: 2, flexShrink: 0 }} />
+                      <div>
+                        <p style={{ fontSize: 13, fontWeight: 700, color: '#1a1a2e', marginBottom: 2 }}>{section.label}</p>
+                        <p style={{ fontSize: 11, color: '#888', lineHeight: 1.4 }}>{section.desc}</p>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+              <p style={{ fontSize: 11, color: '#888', marginTop: 12 }}>
+                The vendor will see only their own data. Changes take effect on their next login.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div style={{ display: 'flex', gap: 10, paddingTop: 20 }}>
           <button onClick={onBack} style={{ background: '#fff', border: '1px solid #ddd', color: '#555', padding: '11px 22px', borderRadius: 4, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
           <button onClick={handleSave} disabled={loading || !profile.name || !profile.email || !profile.region}
             style={{ background: loading ? '#ccc' : '#2b4a2b', color: '#fff', border: 'none', padding: '11px 28px', borderRadius: 4, fontSize: 13, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer' }}>

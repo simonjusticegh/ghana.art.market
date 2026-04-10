@@ -19,7 +19,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (userInfo) {
-      navigate(userInfo.isAdmin ? '/admin/dashboard' : redirect);
+      if (userInfo.isAdmin)  navigate('/admin/dashboard');
+      else if (userInfo.isVendor) navigate('/vendor/dashboard');
+      else navigate(redirect);
     }
   }, [userInfo, navigate, redirect]);
 
@@ -29,16 +31,40 @@ export default function LoginPage() {
     const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
     if (authError) {
       dispatch(userLoginFail(authError.message));
-    } else {
-      const isAdmin = ADMIN_EMAILS.includes(data.user.email);
-      dispatch(userLoginSuccess({
-        id: data.user.id,
-        name: data.user.user_metadata?.name || data.user.email.split('@')[0],
-        email: data.user.email,
-        token: data.session.access_token,
-        isAdmin,
-      }));
+      return;
     }
+
+    const isAdmin = ADMIN_EMAILS.includes(data.user.email);
+    const baseInfo = {
+      id:    data.user.id,
+      name:  data.user.user_metadata?.name || data.user.email.split('@')[0],
+      email: data.user.email,
+      token: data.session.access_token,
+      isAdmin,
+    };
+
+    // Check if this user has vendor portal access
+    if (!isAdmin) {
+      const { data: artisan } = await supabase
+        .from('artisans')
+        .select('id, name, has_portal_access, portal_permissions')
+        .eq('email', data.user.email)
+        .eq('has_portal_access', true)
+        .maybeSingle();
+
+      if (artisan) {
+        dispatch(userLoginSuccess({
+          ...baseInfo,
+          name: artisan.name || baseInfo.name,
+          isVendor: true,
+          artisanId: artisan.id,
+          vendorPermissions: artisan.portal_permissions || ['products', 'orders', 'profile'],
+        }));
+        return;
+      }
+    }
+
+    dispatch(userLoginSuccess(baseInfo));
   };
 
   const inp = { width: '100%', border: '1px solid #ddd', borderRadius: 4, padding: '11px 14px', fontSize: 14, outline: 'none', background: '#fafafa', boxSizing: 'border-box', fontFamily: 'inherit' };
