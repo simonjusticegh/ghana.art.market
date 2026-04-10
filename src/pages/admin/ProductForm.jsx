@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import toast from 'react-hot-toast';
 
@@ -7,20 +7,14 @@ const REGIONS = ['Greater Accra','Ashanti','Volta','Eastern','Western','Central'
 
 export default function ProductForm() {
   const { id } = useParams();
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const isEdit = Boolean(id);
-
-  // artisan_id may be locked via ?artisan_id=xxx (coming from a vendor profile)
-  const lockedArtisanId = searchParams.get('artisan_id');
-
   const [loading, setLoading] = useState(false);
   const [artisans, setArtisans] = useState([]);
-  const [lockedArtisan, setLockedArtisan] = useState(null);
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState({
     name: '', description: '', price: '', original_price: '',
-    category_id: '', artisan_id: lockedArtisanId || '', region: '',
+    category_id: '', artisan_id: '', region: '',
     stock: 1, featured: false, status: 'active',
     images: '', tags: '', certificate_of_origin: true,
   });
@@ -33,20 +27,13 @@ export default function ProductForm() {
       ]);
       setArtisans(art || []);
       setCategories(cat || []);
-
-      // Resolve locked artisan name for display
-      if (lockedArtisanId && art) {
-        const found = art.find(a => a.id === lockedArtisanId);
-        setLockedArtisan(found || null);
-      }
-
       if (isEdit) {
         const { data } = await supabase.from('products').select('*').eq('id', id).single();
         if (data) setForm({ ...data, images: (data.images || []).join(', '), tags: (data.tags || []).join(', ') });
       }
     };
     load();
-  }, [id, isEdit, lockedArtisanId]);
+  }, [id, isEdit]);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
@@ -68,7 +55,7 @@ export default function ProductForm() {
       : await supabase.from('products').insert([payload]);
     setLoading(false);
     if (error) toast.error(error.message);
-    else { toast.success(isEdit ? 'Product updated!' : 'Product created!'); navigate('/admin/artisans'); }
+    else { toast.success(isEdit ? 'Product updated!' : 'Product created!'); navigate('/admin/products'); }
   };
 
   const inp = { width: '100%', border: '1px solid #ddd', borderRadius: 4, padding: '10px 12px', fontSize: 13, outline: 'none', background: '#fafafa', boxSizing: 'border-box', fontFamily: 'inherit' };
@@ -77,14 +64,8 @@ export default function ProductForm() {
   return (
     <div>
       <div style={{ marginBottom: 20 }}>
-        <Link to="/admin/artisans" style={{ fontSize: 13, color: '#FFD700', textDecoration: 'none', fontWeight: 600 }}>← Back to Artisans</Link>
+        <Link to="/admin/products" style={{ fontSize: 13, color: '#FFD700', textDecoration: 'none', fontWeight: 600 }}>← Back to Products</Link>
         <h2 style={{ fontSize: 20, fontWeight: 700, marginTop: 6 }}>{isEdit ? 'Edit Product' : 'Add New Product'}</h2>
-        {lockedArtisan && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#e8f5e9', border: '1px solid #a5d6a7', borderRadius: 6, padding: '6px 14px', marginTop: 8 }}>
-            <span style={{ fontSize: 12, color: '#2e7d32', fontWeight: 600 }}>Vendor:</span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#1b5e20' }}>{lockedArtisan.name}</span>
-          </div>
-        )}
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -140,17 +121,11 @@ export default function ProductForm() {
                 </select>
               </div>
               <div style={{ marginBottom: 12 }}>
-                <label style={lbl}>Artisan / Vendor</label>
-                {lockedArtisanId ? (
-                  <div style={{ border: '1px solid #c8e6c9', borderRadius: 4, padding: '10px 12px', fontSize: 13, background: '#f1f8e9', color: '#2e7d32', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span>🔒</span> {lockedArtisan?.name || 'Loading…'}
-                  </div>
-                ) : (
-                  <select style={inp} value={form.artisan_id} onChange={e => set('artisan_id', e.target.value)}>
-                    <option value="">Select artisan…</option>
-                    {artisans.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                  </select>
-                )}
+                <label style={lbl}>Artisan</label>
+                <select style={inp} value={form.artisan_id} onChange={e => set('artisan_id', e.target.value)}>
+                  <option value="">Select artisan…</option>
+                  {artisans.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                </select>
               </div>
               <div style={{ marginBottom: 12 }}>
                 <label style={lbl}>Region</label>

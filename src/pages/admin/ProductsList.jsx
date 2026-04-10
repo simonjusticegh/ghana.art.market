@@ -33,17 +33,9 @@ export default function ProductsList() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h2 style={{ fontSize: 20, fontWeight: 700 }}>Products</h2>
-      </div>
-
-      <div style={{ background: '#fff8e1', border: '1px solid #ffe082', borderRadius: 6, padding: '12px 18px', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12 }}>
-        <span style={{ fontSize: 18 }}>ℹ️</span>
-        <span style={{ fontSize: 13, color: '#7d5a00' }}>
-          To add a product, open a vendor profile from{' '}
-          <Link to="/admin/artisans" style={{ color: '#2b4a2b', fontWeight: 700 }}>Artisans → Active Vendors</Link>
-          {' '}and use the "Add Product" button there.
-        </span>
+        <Link to="/admin/products/new" style={{ background: '#2b4a2b', color: '#fff', padding: '9px 20px', borderRadius: 4, fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>+ Add Product</Link>
       </div>
 
       <div style={{ marginBottom: 16 }}>
